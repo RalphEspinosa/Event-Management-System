@@ -16,7 +16,7 @@ public class ReportService {
     public String generateReport() {
         List<EventReport> reports = reportDao.getEventReports();
         StringBuilder reportText = new StringBuilder();
-        reportText.append("EVENT MANAGEMENT SYSTEM - ATTENDANCE REPORT\n");
+        reportText.append("EVENT MANAGEMENT SYSTEM - ATTENDANCE REPORT AND FEEDBACK REPORT\n");
         reportText.append("Generated: ").append(LocalDateTime.now()
                 .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))).append('\n');
         reportText.append("=".repeat(70)).append("\n\n");
@@ -26,6 +26,7 @@ public class ReportService {
         long totalCheckedIn = 0;
         long totalWaitlisted = 0;
         long totalFeedback = 0;
+        double totalPoints = 0;
 
         if (reports.isEmpty()) {
             reportText.append("No events found.\n\n");
@@ -56,6 +57,7 @@ public class ReportService {
             totalCheckedIn += report.getCheckedIn();
             totalWaitlisted += report.getWaitlisted();
             totalFeedback += report.getFeedbackCount();
+            totalPoints += report.getAverageRating() * report.getFeedbackCount();
         }
 
         reportText.append("SUMMARY\n");
@@ -65,6 +67,10 @@ public class ReportService {
         reportText.append("Total checked in: ").append(totalCheckedIn).append('\n');
         reportText.append("Total waitlisted: ").append(totalWaitlisted).append('\n');
         reportText.append("Total feedback entries: ").append(totalFeedback).append('\n');
+        double overallRate = totalRegistered == 0 ? 0 : totalCheckedIn * 100.0 / totalRegistered;
+        double overallRating = totalFeedback == 0 ? 0 : totalPoints / totalFeedback;
+        reportText.append(String.format(Locale.ROOT, "Overall attendance rate: %.0f%%\n", overallRate));
+        reportText.append(String.format(Locale.ROOT, "Overall average rating: %.2f/5\n", overallRating));
         return reportText.toString();
     }
 }
