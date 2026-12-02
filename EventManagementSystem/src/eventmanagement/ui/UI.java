@@ -6,6 +6,7 @@ import eventmanagement.ds.Search;
 import eventmanagement.ds.WaitingEntry;
 import eventmanagement.model.Attendee;
 import eventmanagement.model.Event;
+import eventmanagement.service.FeedbackService;
 import eventmanagement.service.RegistrationService;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
@@ -55,8 +56,10 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
      private JTextArea txtReport;
      private JScrollPane reportScroll;
      private JButton btnGenerateReport, btnFeedback;
+     private FeedbackService feedbackService = new FeedbackService();
      private boolean loading = false;   //true while the dropdowns are being refilled
-
+     private JTextField txtRating = new JTextField(5);
+     private JTextField txtComments = new JTextField(20);
      //Declaring Event Table Columns
       Object[][] data = {};
       String[] columns = {"ID","Event Name","Date","Category","Attendees"};
@@ -600,10 +603,44 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
             }
         }else if(e.getSource() == btnGenerateReport){
             //Generate report function dito, use the ReportService for this one
+            
         }
         else if(e.getSource() == btnFeedback){
-            //for this naman, need ng show feedback dialog helper method here, so gawa kau niyanffhb
-            //Use the FeedbackService for this one
+          Attendee attendee = list.getSelectedValue();
+          if(attendee == null){
+          JOptionPane.showMessageDialog(this, "Select a checked-in attendee first",
+            "Error", JOptionPane.ERROR_MESSAGE);
+          return;
+          }
+          if(!attendee.isCheckedIn()){
+              JOptionPane.showMessageDialog(this, "Only checked-in attendees can give feedback",
+                "Error", JOptionPane.ERROR_MESSAGE);
+          return;
+          }
+
+          Object[] fields = {"Rating (1-5):", txtRating, "Comments:", txtComments};
+
+          int result = JOptionPane.showConfirmDialog(this, fields,
+        "Feedback from " + attendee.getName(), JOptionPane.OK_CANCEL_OPTION);
+
+          if(result == JOptionPane.OK_OPTION){
+        try{
+            int rating = Integer.parseInt(txtRating.getText().trim());
+            if(rating < 1 || rating > 5){
+                JOptionPane.showMessageDialog(this, "Rating must be a number from 1 to 5",
+                "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            String message = feedbackService.submitFeedback(
+                attendee, rating, txtComments.getText().trim());
+            JOptionPane.showMessageDialog(this, message, "Feedback", JOptionPane.INFORMATION_MESSAGE);
+            refreshAll();
+        }catch(NumberFormatException ex){
+            JOptionPane.showMessageDialog(this, "Rating must be a whole number",
+                "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+            
         }
     }
 
