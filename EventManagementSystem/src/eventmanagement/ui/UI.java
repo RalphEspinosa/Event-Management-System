@@ -6,14 +6,14 @@ import eventmanagement.ds.Search;
 import eventmanagement.ds.WaitingEntry;
 import eventmanagement.model.Attendee;
 import eventmanagement.model.Event;
+import eventmanagement.service.FeedbackService;
 import eventmanagement.service.RegistrationService;
+import eventmanagement.service.ReportService;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.LinkedList;
 import java.util.List;
@@ -31,6 +31,8 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
      private EventDao eventDao = new EventDao();
      private AttendeeDao attendeeDao = new AttendeeDao();
      private RegistrationService registrationService = new RegistrationService();
+     private FeedbackService feedbackService = new FeedbackService();
+     private ReportService reportService = new ReportService();
 
      //Declaring Components
      private DefaultTableModel model;
@@ -55,6 +57,7 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
      private JTextArea txtReport;
      private JScrollPane reportScroll;
      private JButton btnGenerateReport;
+     private JButton btnSubmitFeedback;
      private boolean loading = false;   //true while the dropdowns are being refilled
 
      //Declaring Event Table Columns
@@ -220,6 +223,10 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
         btnCheckIn.setBounds(530, 520, 130, 30);
         attendeePanel.add(btnCheckIn);
 
+        btnSubmitFeedback = new JButton("Submit Feedback");
+        btnSubmitFeedback.setBounds(670, 520, 180, 30);
+        attendeePanel.add(btnSubmitFeedback);
+
         btnGenerateReport = new JButton("Generate Attendance Report");
         btnGenerateReport.setBounds(5, 510, 970, 32);
         reportPanel.add(btnGenerateReport);
@@ -282,6 +289,7 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
         btnAddAttendee.addActionListener(this);
         btnRemoveAttendee.addActionListener(this);
         btnCheckIn.addActionListener(this);
+        btnSubmitFeedback.addActionListener(this);
         btnGenerateReport.addActionListener(this);
         attendeeEvent.addActionListener(this);
 
@@ -593,42 +601,48 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
             }else{
                 inputError("Check in failed. Please try again");
             }
+        }else if(e.getSource() == btnSubmitFeedback){
+            submitFeedback();
         }else if(e.getSource() == btnGenerateReport){
             generateReport();
         }
     }
 
+    private void submitFeedback(){
+        Attendee attendee = list.getSelectedValue();
+        if(attendee == null){
+            inputError("Please select an attendee first");
+            return;
+        }
+        if(!attendee.isCheckedIn()){
+            inputError("Only checked-in attendees can submit feedback.");
+            return;
+        }
+
+        JComboBox<Integer> rating = new JComboBox<>(new Integer[]{1, 2, 3, 4, 5});
+        rating.setSelectedItem(3);
+        JTextArea comments = new JTextArea(4, 25);
+        comments.setLineWrap(true);
+        comments.setWrapStyleWord(true);
+        Object[] fields = {"Rating (1 to 5)", rating, "Comments (optional)", new JScrollPane(comments)};
+        int answer = JOptionPane.showConfirmDialog(this, fields, "Feedback for " + attendee.getName(),
+            JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if(answer == JOptionPane.OK_OPTION){
+            String message = feedbackService.submitFeedback(attendee,
+                (Integer) rating.getSelectedItem(), comments.getText().trim());
+            JOptionPane.showMessageDialog(this, message, "Submit Feedback", JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+
     //Generates the attendance report and shows it in the report scroll pane
     private void generateReport(){
-        StringBuilder sb = new StringBuilder();
-        sb.append("EVENT MANAGEMENT SYSTEM - ATTENDANCE REPORT\n");
-        sb.append("Generated: ").append(LocalDateTime.now()
-            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))).append("\n");
-        sb.append("=".repeat(70)).append("\n\n");
-        int totalAttendees = 0;
-        if(linkedList.isEmpty()){
-            sb.append("No events found.\n\n");
+        try{
+            txtReport.setText(reportService.generateReport());
+            txtReport.setCaretPosition(0);
+        }catch(SQLException e){
+            System.out.println("Error loading report: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Could not generate the report. Check the database connection and try again.",
+                "Database Error", JOptionPane.ERROR_MESSAGE);
         }
-        for(Event ev : linkedList){
-            sb.append("Event #").append(ev.getEventId()).append(": ").append(ev.getName()).append("\n");
-            sb.append("Date      : ").append(ev.getDate()).append("\n");
-            sb.append("Category  : ").append(ev.getCategory()).append("\n");
-            sb.append("Attendees : ").append(ev.getAttendees().size()).append("\n");
-            if(ev.getAttendees().isEmpty()){
-                sb.append("   (no attendees registered)\n");
-            }else{
-                int n = 1;
-                for(Attendee a : ev.getAttendees()){
-                    sb.append(String.format("   %d. %-25s %s%n", n++, a.getName(), a.getEmail()));
-                }
-            }
-            sb.append("\n").append("-".repeat(70)).append("\n\n");
-            totalAttendees += ev.getAttendees().size();
-        }
-        sb.append("SUMMARY\n");
-        sb.append("Total events        : ").append(linkedList.size()).append("\n");
-        sb.append("Total attendees     : ").append(totalAttendees).append("\n");
-        txtReport.setText(sb.toString());
-        txtReport.setCaretPosition(0);
     }
 }
