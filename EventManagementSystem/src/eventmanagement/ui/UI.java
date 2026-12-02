@@ -14,6 +14,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.LinkedList;
 import java.util.List;
@@ -636,13 +638,36 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
 
     //Generates the attendance report and shows it in the report scroll pane
     private void generateReport(){
-        try{
-            txtReport.setText(reportService.generateReport());
-            txtReport.setCaretPosition(0);
-        }catch(SQLException e){
-            System.out.println("Error loading report: " + e.getMessage());
-            JOptionPane.showMessageDialog(this, "Could not generate the report. Check the database connection and try again.",
-                "Database Error", JOptionPane.ERROR_MESSAGE);
+        StringBuilder sb = new StringBuilder();
+        sb.append("EVENT MANAGEMENT SYSTEM - ATTENDANCE REPORT\n");
+        sb.append("Generated: ").append(LocalDateTime.now()
+            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))).append("\n");
+        sb.append("=".repeat(70)).append("\n\n");
+        int totalAttendees = 0;
+        if(linkedList.isEmpty()){
+            sb.append("No events found.\n\n");
         }
+        for(Event ev : linkedList){
+            sb.append("Event #").append(ev.getEventId()).append(": ").append(ev.getName()).append("\n");
+            sb.append("Date      : ").append(ev.getDate()).append("\n");
+            sb.append("Category  : ").append(ev.getCategory()).append("\n");
+            sb.append("Attendees : ").append(ev.getAttendees().size()).append("\n");
+            if(ev.getAttendees().isEmpty()){
+                sb.append("   (no attendees registered)\n");
+            }else{
+                int n = 1;
+                for(Attendee a : ev.getAttendees()){
+                    sb.append(String.format("   %d. %-25s %s%n", n++, a.getName(), a.getEmail()));
+                }
+            }
+            sb.append("\n").append("-".repeat(70)).append("\n\n");
+            totalAttendees += ev.getAttendees().size();
+        }
+        sb.append("SUMMARY\n");
+        sb.append("Total events        : ").append(linkedList.size()).append("\n");
+        sb.append("Total attendees     : ").append(totalAttendees).append("\n");
+        txtReport.setText(sb.toString());
+        txtReport.append("\n\n" + reportService.generateReport());
+        txtReport.setCaretPosition(0);
     }
 }

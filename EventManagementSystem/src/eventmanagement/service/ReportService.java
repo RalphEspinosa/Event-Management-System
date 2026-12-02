@@ -4,7 +4,6 @@ import eventmanagement.dao.FeedbackDao;
 import eventmanagement.dao.ReportDao;
 import eventmanagement.model.EventReport;
 import eventmanagement.model.Feedback;
-import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -14,7 +13,7 @@ public class ReportService {
     private final ReportDao reportDao = new ReportDao();
     private final FeedbackDao feedbackDao = new FeedbackDao();
 
-    public String generateReport() throws SQLException {
+    public String generateReport() {
         List<EventReport> reports = reportDao.getEventReports();
         StringBuilder reportText = new StringBuilder();
         reportText.append("EVENT MANAGEMENT SYSTEM - ATTENDANCE REPORT\n");

@@ -7,7 +7,7 @@ import eventmanagement.model.EventReport;
 import java.sql.*;
 
 public class ReportDao {
-    public List<EventReport> getEventReports() throws SQLException {
+    public List<EventReport> getEventReports(){
         List<EventReport> reports = new ArrayList<>();
         String sql = "SELECT e.event_id, e.name, e.event_date, e.category, e.capacity, "
             + "(SELECT COUNT(*) FROM attendees a WHERE a.event_id = e.event_id) AS registered, "
@@ -34,6 +34,8 @@ public class ReportDao {
                     rs.getDouble("average_rating")
                 ));
             }
+        }catch(SQLException e){
+            System.out.println("Error loading report: " + e.getMessage());
         }
         return reports;
     }

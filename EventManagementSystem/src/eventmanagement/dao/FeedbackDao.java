@@ -42,7 +42,7 @@ public class FeedbackDao {
         }
     }
 
-    public List<Feedback> getFeedbackByEvent(int eventId) throws SQLException {
+    public List<Feedback> getFeedbackByEvent(int eventId){
         List<Feedback> feedbackList = new ArrayList<>();
         String sql = "SELECT f.feedback_id, f.event_id, f.attendee_id, a.name, f.rating, f.comments "
                    + "FROM feedback f JOIN attendees a ON a.id = f.attendee_id "
@@ -62,6 +62,8 @@ public class FeedbackDao {
                     ));
                 }
             }
+        }catch(SQLException e){
+            System.out.println("Error loading feedback: " + e.getMessage());
         }
         return feedbackList;
     }
