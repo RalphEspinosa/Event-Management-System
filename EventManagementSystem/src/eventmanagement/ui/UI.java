@@ -54,7 +54,7 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
      private JLabel lblReportTitle;
      private JTextArea txtReport;
      private JScrollPane reportScroll;
-     private JButton btnGenerateReport;
+     private JButton btnGenerateReport, btnFeedback;
      private boolean loading = false;   //true while the dropdowns are being refilled
 
      //Declaring Event Table Columns
@@ -89,7 +89,7 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
 
         waitingPanel = new JPanel();
         waitingPanel.setLayout(null);
-        tabbedPane.addTab("Queue List", waitingPanel);
+        tabbedPane.addTab("Waitlist", waitingPanel);
 
         reportPanel = new JPanel();
         reportPanel.setLayout(null);
@@ -177,15 +177,15 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
 
         //Buttons
         btnAdd = new JButton("Add Event");
-        btnAdd.setBounds(570, 70, 105, 32);
+        btnAdd.setBounds(575, 70, 115, 32);
         eventPanel.add(btnAdd);
 
-        btnUpdate = new JButton("Update");
-        btnUpdate.setBounds(690, 70, 105, 32);
+        btnUpdate = new JButton("Update Event");
+        btnUpdate.setBounds(695, 70, 115, 32);
         eventPanel.add(btnUpdate);
 
-        btnDelete = new JButton("Delete");
-        btnDelete.setBounds(810, 70, 105, 32);
+        btnDelete = new JButton("Delete Event");
+        btnDelete.setBounds(815, 70, 115, 32);
         eventPanel.add(btnDelete);
 
         btnSearch = new JButton("Search");
@@ -196,7 +196,7 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
         btnShowAll.setBounds(687, 535, 93, 30);
         eventPanel.add(btnShowAll);
 
-        btnJoinWaiting = new JButton("Join Queue List");
+        btnJoinWaiting = new JButton("Join Waitlist");
         btnJoinWaiting.setBounds(650, 440, 180, 30);
         waitingPanel.add(btnJoinWaiting);
 
@@ -204,23 +204,27 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
         btnAdmitNext.setBounds(10, 480, 150, 30);
         waitingPanel.add(btnAdmitNext);
 
-        btnRemoveWaiting = new JButton("Remove Selected");
+        btnRemoveWaiting = new JButton("Remove Attendee");
         btnRemoveWaiting.setBounds(170, 480, 180, 30);
         waitingPanel.add(btnRemoveWaiting);
 
-        btnAddAttendee = new JButton("Add");
-        btnAddAttendee.setBounds(530, 440, 130, 30);
+        btnAddAttendee = new JButton("Add Attendee");
+        btnAddAttendee.setBounds(530, 440, 150, 30);
         attendeePanel.add(btnAddAttendee);
 
-        btnRemoveAttendee = new JButton("Remove");
-        btnRemoveAttendee.setBounds(530, 480, 130, 30);
+        btnRemoveAttendee = new JButton("Remove Attendee");
+        btnRemoveAttendee.setBounds(690, 440, 150, 30);
         attendeePanel.add(btnRemoveAttendee);
 
-        btnCheckIn = new JButton("Check In");
-        btnCheckIn.setBounds(530, 520, 130, 30);
+        btnCheckIn = new JButton("Check In Attendee");
+        btnCheckIn.setBounds(530, 480, 150, 30);
         attendeePanel.add(btnCheckIn);
+        
+        btnFeedback = new JButton("Feedback");
+        btnFeedback.setBounds(690, 480, 150, 30);
+        attendeePanel.add(btnFeedback);
 
-        btnGenerateReport = new JButton("Generate Attendance Report");
+        btnGenerateReport = new JButton("Generate Attendance/Feedback Report");
         btnGenerateReport.setBounds(5, 510, 970, 32);
         reportPanel.add(btnGenerateReport);
 
@@ -282,6 +286,7 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
         btnAddAttendee.addActionListener(this);
         btnRemoveAttendee.addActionListener(this);
         btnCheckIn.addActionListener(this);
+        btnFeedback.addActionListener(this);
         btnGenerateReport.addActionListener(this);
         attendeeEvent.addActionListener(this);
 
@@ -594,41 +599,13 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
                 inputError("Check in failed. Please try again");
             }
         }else if(e.getSource() == btnGenerateReport){
-            generateReport();
+            //Generate report function dito, use the ReportService for this one
+        }
+        else if(e.getSource() == btnFeedback){
+            //for this naman, need ng show feedback dialog helper method here, so gawa kau niyanffhb
+            //Use the FeedbackService for this one
         }
     }
 
-    //Generates the attendance report and shows it in the report scroll pane
-    private void generateReport(){
-        StringBuilder sb = new StringBuilder();
-        sb.append("EVENT MANAGEMENT SYSTEM - ATTENDANCE REPORT\n");
-        sb.append("Generated: ").append(LocalDateTime.now()
-            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))).append("\n");
-        sb.append("=".repeat(70)).append("\n\n");
-        int totalAttendees = 0;
-        if(linkedList.isEmpty()){
-            sb.append("No events found.\n\n");
-        }
-        for(Event ev : linkedList){
-            sb.append("Event #").append(ev.getEventId()).append(": ").append(ev.getName()).append("\n");
-            sb.append("Date      : ").append(ev.getDate()).append("\n");
-            sb.append("Category  : ").append(ev.getCategory()).append("\n");
-            sb.append("Attendees : ").append(ev.getAttendees().size()).append("\n");
-            if(ev.getAttendees().isEmpty()){
-                sb.append("   (no attendees registered)\n");
-            }else{
-                int n = 1;
-                for(Attendee a : ev.getAttendees()){
-                    sb.append(String.format("   %d. %-25s %s%n", n++, a.getName(), a.getEmail()));
-                }
-            }
-            sb.append("\n").append("-".repeat(70)).append("\n\n");
-            totalAttendees += ev.getAttendees().size();
-        }
-        sb.append("SUMMARY\n");
-        sb.append("Total events        : ").append(linkedList.size()).append("\n");
-        sb.append("Total attendees     : ").append(totalAttendees).append("\n");
-        txtReport.setText(sb.toString());
-        txtReport.setCaretPosition(0);
-    }
+   
 }

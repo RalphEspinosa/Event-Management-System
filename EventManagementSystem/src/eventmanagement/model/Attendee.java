@@ -40,6 +40,6 @@ public class Attendee {
     
     @Override
     public String toString(){
-        return name + " (" + email + ")" + (checkedIn ? " Checked in" : " Not checked in") ;
+        return name + " (" + email + ")" + (checkedIn ? " - Checked in" : " - Not checked in") ;
     }
 }
