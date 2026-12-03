@@ -200,18 +200,18 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
         eventPanel.add(btnShowAll);
 
         btnJoinWaiting = new JButton("Join Waitlist");
-        btnJoinWaiting.setBounds(650, 440, 180, 30);
+        btnJoinWaiting.setBounds(650, 440, 150, 30);
         waitingPanel.add(btnJoinWaiting);
 
         btnAdmitNext = new JButton("Admit Next");
-        btnAdmitNext.setBounds(10, 480, 150, 30);
+        btnAdmitNext.setBounds(650, 480, 150, 30);
         waitingPanel.add(btnAdmitNext);
 
         btnRemoveWaiting = new JButton("Remove Attendee");
-        btnRemoveWaiting.setBounds(170, 480, 180, 30);
+        btnRemoveWaiting.setBounds(650, 520, 150, 30);
         waitingPanel.add(btnRemoveWaiting);
 
-        btnAddAttendee = new JButton("Add Attendee");
+        btnAddAttendee = new JButton("Register Attendee");
         btnAddAttendee.setBounds(530, 440, 150, 30);
         attendeePanel.add(btnAddAttendee);
 
@@ -617,7 +617,9 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
                 "Error", JOptionPane.ERROR_MESSAGE);
           return;
           }
-
+          
+          txtRating.setText("");
+          txtComments.setText("");
           Object[] fields = {"Rating (1-5):", txtRating, "Comments:", txtComments};
 
           int result = JOptionPane.showConfirmDialog(this, fields,
@@ -626,11 +628,6 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
           if(result == JOptionPane.OK_OPTION){
         try{
             int rating = Integer.parseInt(txtRating.getText().trim());
-            if(rating < 1 || rating > 5){
-                JOptionPane.showMessageDialog(this, "Rating must be a number from 1 to 5",
-                "Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
             String message = feedbackService.submitFeedback(
                 attendee, rating, txtComments.getText().trim());
             JOptionPane.showMessageDialog(this, message, "Feedback", JOptionPane.INFORMATION_MESSAGE);
