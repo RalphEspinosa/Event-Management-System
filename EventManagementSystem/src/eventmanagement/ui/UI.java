@@ -8,6 +8,7 @@ import eventmanagement.model.Attendee;
 import eventmanagement.model.Event;
 import eventmanagement.service.FeedbackService;
 import eventmanagement.service.RegistrationService;
+import eventmanagement.service.ReportService;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -32,6 +33,8 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
      private EventDao eventDao = new EventDao();
      private AttendeeDao attendeeDao = new AttendeeDao();
      private RegistrationService registrationService = new RegistrationService();
+     private FeedbackService feedbackService = new FeedbackService();
+     private ReportService reportService = new ReportService();
 
      //Declaring Components
      private DefaultTableModel model;
@@ -56,7 +59,6 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
      private JTextArea txtReport;
      private JScrollPane reportScroll;
      private JButton btnGenerateReport, btnFeedback;
-     private FeedbackService feedbackService = new FeedbackService();
      private boolean loading = false;   //true while the dropdowns are being refilled
      private JTextField txtRating = new JTextField(5);
      private JTextField txtComments = new JTextField(20);
@@ -602,7 +604,8 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
                 inputError("Check in failed. Please try again");
             }
         }else if(e.getSource() == btnGenerateReport){
-            //Generate report function dito, use the ReportService for this one
+            txtReport.setText(reportService.generateReport());
+            txtReport.setCaretPosition(0);
             
         }
         else if(e.getSource() == btnFeedback){
