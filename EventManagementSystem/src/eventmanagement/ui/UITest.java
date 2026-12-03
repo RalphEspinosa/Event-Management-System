@@ -2,7 +2,7 @@
 
 public class UITest {
     public static void main(String[] args){
-         UI ui = new UI();
+         WelcomePage ui = new WelcomePage();
          ui.setVisible(true);
     }
 }
