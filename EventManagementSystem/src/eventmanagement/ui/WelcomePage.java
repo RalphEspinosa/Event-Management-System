@@ -17,8 +17,10 @@ import javax.swing.*;
 
 public class WelcomePage extends JFrame implements ActionListener {
 
-    private JLabel lblTitle, lblSubtitle;
+    private JLabel lblLogo, lblLogoText, lblTitle, lblSubtitle;
     private JButton btnStart;
+    private Color GRAY,PINK;
+    private JPanel line, accent;
 
     public WelcomePage(){
         setTitle("Event Management System");
@@ -27,8 +29,26 @@ public class WelcomePage extends JFrame implements ActionListener {
         setLocationRelativeTo(null);
         setLayout(null);
         
+        
         getContentPane().setBackground(new Color(11, 18, 32));   
         setIconImage(new ImageIcon("event.png").getImage());
+        
+        lblLogo = new JLabel("EMS");
+        lblLogo.setFont(new Font("Arial", Font.BOLD, 22));
+        lblLogo.setForeground(PINK = new Color(246, 135, 179));
+        lblLogo.setBounds(40, 22, 70, 30);
+        add(lblLogo);
+        
+        lblLogoText = new JLabel("Event Management System");
+        lblLogoText.setFont(new Font("Arial", Font.PLAIN, 14));
+        lblLogoText.setForeground(GRAY= new Color(138, 148, 168));
+        lblLogoText.setBounds(105, 22, 300, 30);
+        add(lblLogoText);
+        
+        line = new JPanel();
+        line.setBackground(new Color(40, 50, 74));
+        line.setBounds(40, 70, 910, 1);
+        add(line);
 
         lblTitle = new JLabel("<html>Manage every <font color='#F687B3'>EVENT.</font></html>");
         lblTitle.setFont(new Font("Arial", Font.BOLD, 64));
