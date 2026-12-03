@@ -20,7 +20,7 @@ public class WelcomePage extends JFrame implements ActionListener {
     private JLabel lblLogo, lblLogoText, lblTitle, lblSubtitle;
     private JButton btnStart;
     private Color GRAY,PINK;
-    private JPanel line, accent;
+    private JPanel line;
 
     public WelcomePage(){
         setTitle("Event Management System");
