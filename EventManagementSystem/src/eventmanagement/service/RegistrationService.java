@@ -46,7 +46,7 @@ public class RegistrationService {
             return "Event not found";
         }
         if (isAlreadyRegistered(event, attendee.getEmail())){
-            return "This email is already registered for this  event";
+            return "This email is already registered for this event";
         }
         if(event.isFull()){
             return "Event is full."  + addToWaitlist(attendee, defPriority);
@@ -61,7 +61,7 @@ public class RegistrationService {
             return "Event not found";
         }
         if (isAlreadyRegistered(event, attendee.getEmail())){
-            return "This email is already registered for this  event";
+            return "This email is already registered for this event";
         }
         if(!event.isFull()){
            return "This event still has space. Register directly instead.";

@@ -448,6 +448,10 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
             return;
         }
         if(e.getSource() == btnAdd || e.getSource() == btnUpdate){
+            if(e.getSource() == btnUpdate && eventTable.getSelectedRow() == -1){
+                   inputError("Please select an event first");
+                   return;
+            }
             String name = txtEventName.getText().trim();
             String date = txtDate.getText().trim();
             String category = txtCategory.getText().trim();
@@ -493,6 +497,10 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
             txtCapacity.setText("");
             refreshAll();
         }else if(e.getSource() == btnDelete){
+            txtEventName.setText("");
+            txtDate.setText("");
+            txtCategory.setText("");
+            txtCapacity.setText("");
             int indexSelected = eventTable.getSelectedRow();
             if(indexSelected != -1){
                 Event event = displayedEvents.get(indexSelected);
@@ -508,14 +516,19 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
                     }
                 }
             }else{
-                inputError("Please select event first");
+                inputError("Please select an event first");
             }
         }else if(e.getSource() == btnSearch){
-            if(txtSearch.getText().trim().isEmpty()){
+            String search = txtSearch.getText().trim();
+            if(search.isEmpty()){
                 inputError("Please enter date or category first");
+            }else if(searchType.getSelectedIndex() == 0 && !validDate(search)){
+                txtSearch.setText("");
+                inputError("Date must be in yyyy-MM-dd format (example: 2026-10-31)");
             }else{
                 showEvents();
             }
+            
         }else if(e.getSource() == btnShowAll){
             txtSearch.setText("");
             refreshAll();
@@ -547,7 +560,7 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
         }else if(e.getSource() == btnAdmitNext){
             Event event = (Event) waitingEvent.getSelectedItem();
             if(event == null){
-                inputError("Please select event first");
+                inputError("Please select an event first");
             }else{
                 String message = registrationService.admitNext(event.getEventId());
                 JOptionPane.showMessageDialog(this, message, "Admit Next", JOptionPane.INFORMATION_MESSAGE);
@@ -569,7 +582,7 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
             String name = txtAttendeeName.getText().trim();
             String email = txtEmail.getText().trim();
             if(event == null){
-                inputError("Please add and select event first");
+                inputError("Please add and select an event first");
             }else if(name.isEmpty() || email.isEmpty()){
                 inputError("Please enter attendee name and email first");
             }else if(!email.contains("@")){
@@ -585,7 +598,7 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
         }else if(e.getSource() == btnRemoveAttendee){
             Attendee attendee = list.getSelectedValue();
             if(attendee == null){
-                inputError("Please select attendee first");
+                inputError("Please select an attendee first");
             }else{
                 attendeeDao.removeAttendee(attendee.getId());
                 refreshAll();
@@ -605,8 +618,7 @@ public class UI extends JFrame implements ActionListener, ChangeListener, ListSe
             }
         }else if(e.getSource() == btnGenerateReport){
             txtReport.setText(reportService.generateReport());
-            txtReport.setCaretPosition(0);
-            
+            txtReport.setCaretPosition(0);      
         }
         else if(e.getSource() == btnFeedback){
           Attendee attendee = list.getSelectedValue();

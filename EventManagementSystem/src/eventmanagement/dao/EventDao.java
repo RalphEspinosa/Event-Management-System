@@ -36,7 +36,7 @@ public class EventDao {
        }
     }
     //Updates an existing event
-    public void updateEvent(Event event){
+    public boolean updateEvent(Event event){
         String sql = "UPDATE events SET name = ?, event_date = ?, capacity = ?, category = ? WHERE event_id = ?";
 
         try (Connection conn = DBConnection.getConnection();
@@ -46,10 +46,11 @@ public class EventDao {
             stmt.setInt(3, event.getCapacity());
             stmt.setString(4, event.getCategory());
             stmt.setInt(5, event.getEventId());
-            stmt.executeUpdate();
+            return stmt.executeUpdate() > 0;
         }
         catch (SQLException e){
             System.out.println("Error updating event: " + e.getMessage());
+            return false;
         }
     }
 
